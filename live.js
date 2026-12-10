@@ -451,7 +451,7 @@ function activeHTML(s) {
     head = `<h1 class="lv-title">${esc(it.name)}</h1>
             <div class="lv-sub">Set ${s.setNum} of ${it.sets} · Target: ${esc(plannedText(it))}</div>`;
     extra = `${last ? `<div class="lv-info">Last time: <strong>${esc(last)}</strong></div>` : ""}
-             ${best ? `<div class="lv-info">Best logged weight: <strong>${best} lbs</strong></div>` : ""}
+                          ${best ? `<div class="lv-info lv-best">Best logged weight: <strong>${best} lbs</strong></div>` : ""}
              ${it.instructions ? `<p class="lv-instr">${esc(it.instructions)}</p>` : ""}
              ${it.notes ? `<p class="lv-instr">📝 ${esc(it.notes)}</p>` : ""}`;
     if (it.type === "reps") {

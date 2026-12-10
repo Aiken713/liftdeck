@@ -737,3 +737,123 @@ body.remote .content { margin-left: 0; padding: 0; }
   border-radius: 24px 24px 0 0; padding: 22px 16px calc(22px + env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 10px;
 }
+/* ---------- Phone held sideways ---------- */
+@media (orientation: landscape) and (max-height: 520px) {
+
+  /* Pages: smaller headings, tighter spacing */
+  body:not(.tv) .page-title { font-size: 22px; }
+  body:not(.tv) .page-sub { margin-bottom: 14px; }
+  body:not(.tv) .tabbar .tab { padding: 4px; }
+  body:not(.tv) .tab .nav-icon { font-size: 16px; }
+  body:not(.tv) .content { padding-bottom: 70px; }
+
+  /* ----- Standard workout ----- */
+  body:not(.tv) .live-inner {
+    max-width: none;
+    padding: 8px max(14px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  body:not(.tv) .live-inner:not(.is-active) { max-width: 760px; margin: 0 auto; }
+  body:not(.tv) .lv-title { font-size: clamp(20px, 7vh, 30px); margin-bottom: 0; line-height: 1.1; }
+  body:not(.tv) .lv-card { padding: 14px 16px; }
+
+  body:not(.tv) .live-inner.is-active {
+    height: 100vh; height: 100dvh; box-sizing: border-box;
+    display: grid; gap: 6px 12px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  body:not(.tv) .is-active .lv-top,
+  body:not(.tv) .is-active .lv-progress,
+  body:not(.tv) .is-active .lv-controls { grid-column: 1 / -1; margin: 0; }
+  body:not(.tv) .lv-name { font-size: 15px; }
+  body:not(.tv) .lv-top .muted { font-size: 12px; }
+  body:not(.tv) .lv-overall { font-size: 22px; }
+  body:not(.tv) .lv-overall small { display: none; }
+  body:not(.tv) .lv-progress { height: 5px; }
+
+  body:not(.tv) .is-active .lv-card {
+    margin: 0; min-height: 0; overflow-y: auto; scrollbar-width: none;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 6px 12px; border-radius: 18px;
+  }
+  body:not(.tv) .is-active .lv-card::-webkit-scrollbar { display: none; }
+  body:not(.tv) .is-active .lv-card > :first-child { margin-top: auto; }
+  body:not(.tv) .is-active .lv-card > :last-child { margin-bottom: auto; }
+
+  body:not(.tv) .is-active .lv-pill { font-size: 11px; padding: 2px 12px; margin-bottom: 2px; }
+  body:not(.tv) .is-active .lv-sub { font-size: clamp(12px, 4vh, 16px); }
+  body:not(.tv) .is-active .lv-time { font-size: 19vh; margin: 2px 0; line-height: 1; }
+  body:not(.tv) .is-active .lv-paused { font-size: 11px; padding: 2px 10px; margin-bottom: 2px; }
+  body:not(.tv) .is-active .lv-info { font-size: 12px; margin-top: 0; }
+  body:not(.tv) .is-active .lv-best,
+  body:not(.tv) .is-active .lv-instr { display: none; }
+
+  body:not(.tv) .is-active .lv-log { margin: 4px 0 0; max-width: none; width: 100%; }
+  body:not(.tv) .is-active .lv-loglabel { display: none; }
+  body:not(.tv) .is-active .lv-logrow { gap: 8px; }
+  body:not(.tv) .is-active .lv-logrow label { font-size: 0; }
+  body:not(.tv) .is-active .lv-logrow .input { font-size: 18px; padding: 6px; margin-top: 0; }
+  body:not(.tv) .is-active .lv-big { font-size: 17px; padding: 10px; margin-top: 6px; max-width: none; border-radius: 12px; }
+  body:not(.tv) .is-active .lv-next { padding: 6px 10px; margin-top: 4px; font-size: 13px; max-width: none; width: 100%; }
+  body:not(.tv) .is-active .lv-next-name { font-size: clamp(16px, 5vh, 22px); margin: 1px 0; }
+
+  body:not(.tv) .is-active > .card { margin: 0; min-height: 0; overflow: hidden; padding: 8px 12px; border-radius: 16px; }
+  body:not(.tv) .is-active > .card h3 { font-size: 13px; margin-bottom: 4px; }
+  body:not(.tv) .is-active > .card .lv-list li { font-size: 13px; padding: 5px 2px; }
+  body:not(.tv) .is-active > .card .lv-list li:nth-child(n+4) { display: none; }
+
+  body:not(.tv) .is-active .lv-controls { grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  body:not(.tv) .is-active .lv-controls .btn { font-size: 12px; padding: 0 4px; height: 42px; line-height: 1.15; border-radius: 12px; }
+
+  /* ----- Four-square ----- */
+  body:not(.tv) .fs-center { padding: 8px max(14px, env(safe-area-inset-right)) 24px max(14px, env(safe-area-inset-left)); }
+  body:not(.tv) .fs-inner {
+    height: 100vh; height: 100dvh; min-height: 0;
+    padding: 6px max(14px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
+  body:not(.tv) .fs-top { margin-bottom: 4px; }
+  body:not(.tv) .fs-grid { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  body:not(.tv) .fs-sq { overflow: hidden; padding: 6px 10px; border-radius: 14px; }
+  body:not(.tv) .fs-sq.st-active { overflow-y: auto; scrollbar-width: none; }
+  body:not(.tv) .fs-sqhead { gap: 6px; margin-bottom: 3px; }
+  body:not(.tv) .fs-num { width: 22px; height: 22px; font-size: 12px; }
+  body:not(.tv) .fs-sqname { font-size: 15px; }
+  body:not(.tv) .fs-sectime { font-size: 14px; }
+  body:not(.tv) .fs-status { font-size: 9px; padding: 2px 6px; }
+  body:not(.tv) .fs-sqbar { height: 4px; }
+  body:not(.tv) .fs-sqmeta { font-size: 10px; margin: 1px 0 2px; }
+
+  body:not(.tv) .fs-live {
+    display: grid; grid-template-columns: 1fr auto; column-gap: 8px;
+    align-items: center; text-align: left; padding: 0 0 2px;
+  }
+  body:not(.tv) .fs-live > .lv-pill,
+  body:not(.tv) .fs-live > .fs-exname,
+  body:not(.tv) .fs-live > .fs-exsub,
+  body:not(.tv) .fs-live > .fs-last { grid-column: 1; }
+  body:not(.tv) .fs-live > .lv-pill { justify-self: start; font-size: 9px; padding: 1px 8px; margin: 0 0 2px; }
+  body:not(.tv) .fs-exname { font-size: 15px; line-height: 1.1; }
+  body:not(.tv) .fs-exsub { font-size: 11px; }
+  body:not(.tv) .fs-last { display: none; }
+  body:not(.tv) .fs-live > .fs-time { grid-column: 2; grid-row: 1 / span 3; font-size: 11vh; margin: 0; }
+  body:not(.tv) .fs-live > .btn,
+  body:not(.tv) .fs-live > .fs-logrow { grid-column: 1 / -1; margin-top: 3px; }
+  body:not(.tv) .fs-live .btn { font-size: 14px; padding: 6px 10px; border-radius: 10px; }
+  body:not(.tv) .fs-logrow { gap: 5px; }
+  body:not(.tv) .fs-logrow .input { font-size: 16px; padding: 4px; }
+  body:not(.tv) .st-active .fs-list { display: none; }
+  body:not(.tv) .fs-list { overflow: hidden; }
+  body:not(.tv) .fs-list li { font-size: 12px; padding: 2px 1px; }
+  body:not(.tv) .fs-controls { grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 6px; }
+  body:not(.tv) .fs-controls .btn { font-size: 11px; padding: 0 2px; height: 38px; line-height: 1.1; border-radius: 10px; }
+}
+
+/* Wide phones keep the sidebar, but as a slim icon strip */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 801px) {
+  body:not(.tv):not(.remote) .sidebar { width: 64px; padding: 10px 6px; }
+  body:not(.tv):not(.remote) .brand { font-size: 0; justify-content: center; padding: 0 0 12px; }
+  body:not(.tv):not(.remote) .brand-dot { width: 14px; height: 14px; }
+  body:not(.tv):not(.remote) .nav-link { font-size: 0; justify-content: center; padding: 10px 0; }
+  body:not(.tv):not(.remote) .nav-icon { font-size: 20px; width: auto; }
+  body:not(.tv):not(.remote) .content { margin-left: 64px; padding: 14px 18px 24px; }
+}
