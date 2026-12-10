@@ -242,9 +242,9 @@ function spArt(item, size) {
 }
 
 function autoBubbleNow() {
-  if (fs && fsEl) return true;
-  return !!(live && liveEl) && window.matchMedia("(orientation: landscape) and (max-height: 520px)").matches;
+  return !!((fs && fsEl) || (live && liveEl));
 }
+
 function miniMode() {
   if (mini.expanded) return "expanded";
   if (mini.pref === "bubble") return "bubble";

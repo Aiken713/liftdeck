@@ -332,6 +332,10 @@ function onLiveClick(e) {
   const a = b.dataset.lv;
   const active = s.phase === "ready" || s.phase === "work" || s.phase === "rest";
 
+    if (a === "more") { s.sheet = true; renderLive(); return; }
+  if (a === "closesheet") { s.sheet = false; renderLive(); return; }
+  if (s.sheet && ["prev", "restart", "end", "next"].includes(a)) { s.sheet = false; renderLive(); }
+
   if (a === "cancel") { closeLive(); return; }
   if (a === "start") {
     s.startedAt = Date.now();
@@ -406,7 +410,7 @@ function renderLive() {
   if (!s || !liveEl) return;
   const body = liveEl.querySelector("#lvBody");
     body.innerHTML = s.phase === "idle" ? idleHTML(s) : s.phase === "done" ? summaryHTML(s) : activeHTML(s);
-  body.classList.toggle("is-active", s.phase !== "idle" && s.phase !== "done");
+    body.classList.toggle("is-lx", s.phase !== "idle" && s.phase !== "done");
   if (s.flash) {
     s.flash = false;
     liveEl.classList.remove("flash"); void liveEl.offsetWidth; liveEl.classList.add("flash");
@@ -437,92 +441,80 @@ function idleHTML(s) {
 
 function activeHTML(s) {
   const it = s.items[s.idx], paused = s.pausedAt !== null;
-  const phaseName = { ready: "GET READY", work: "WORK", rest: "REST" }[s.phase];
-  const last = lastTimeText(it.exerciseId);
-  const best = bestWeight(it.exerciseId);
-
-  let head = "", extra = "", action = "";
+  const nx = nextTarget(s);
+  const label = { ready: "Get ready", work: "Work", rest: "Rest" }[s.phase];
+  let name = it.name, sub = "", hint = "", log = "", primary;
 
   if (s.phase === "ready") {
-    head = `<h1 class="lv-title">${esc(it.name)}</h1>
-            <div class="lv-sub">First exercise · ${it.sets} × ${esc(plannedText(it))}</div>`;
-    action = `<button class="btn lv-big" data-lv="skipphase">Skip countdown</button>`;
+    sub = `${it.sets} × ${plannedText(it)}`;
+    primary = ["skipphase", "Skip countdown"];
   } else if (s.phase === "work") {
-    head = `<h1 class="lv-title">${esc(it.name)}</h1>
-            <div class="lv-sub">Set ${s.setNum} of ${it.sets} · Target: ${esc(plannedText(it))}</div>`;
-    extra = `${last ? `<div class="lv-info">Last time: <strong>${esc(last)}</strong></div>` : ""}
-                          ${best ? `<div class="lv-info lv-best">Best logged weight: <strong>${best} lbs</strong></div>` : ""}
-             ${it.instructions ? `<p class="lv-instr">${esc(it.instructions)}</p>` : ""}
-             ${it.notes ? `<p class="lv-instr">📝 ${esc(it.notes)}</p>` : ""}`;
+    sub = `Set ${s.setNum} of ${it.sets} · ${plannedText(it)}`;
+    const last = lastTimeText(it.exerciseId);
+    if (last) hint = `Last time: ${last}`;
     if (it.type === "reps") {
-      extra += `
-        <div class="lv-log">
-          <div class="muted lv-loglabel">Log this set (optional)</div>
-          <div class="lv-logrow">
-            <label>Weight (lbs)
-              <input id="lvWeight" class="input" type="number" inputmode="decimal" min="0" step="2.5"
-                     placeholder="${esc(it.weight === "" ? "lbs" : it.weight)}" value="${esc(s.input.weight)}">
-            </label>
-            <label>Reps
-              <input id="lvReps" class="input" type="number" inputmode="numeric" min="1"
-                     placeholder="${esc(it.amount)}" value="${esc(s.input.reps)}">
-            </label>
-          </div>
-        </div>`;
+      log = `<div class="lx-log">
+        <input id="lvWeight" class="input" type="number" inputmode="decimal" min="0" step="2.5"
+               placeholder="${esc(it.weight === "" ? "lbs" : it.weight + " lbs")}" value="${esc(s.input.weight)}">
+        <input id="lvReps" class="input" type="number" inputmode="numeric" min="1"
+               placeholder="${esc(it.amount)} reps" value="${esc(s.input.reps)}">
+      </div>`;
     }
-    action = `<button class="btn btn-primary lv-big" data-lv="setdone">${it.type === "time" ? "Finish early" : "✓ Set done"}</button>`;
+    primary = ["setdone", it.type === "time" ? "Finish early" : "Set done"];
   } else {
-    const nx = nextTarget(s);
-    head = `<h1 class="lv-title">Rest</h1>
-            <div class="lv-sub">Finished set ${s.setNum} of ${it.sets} · ${esc(it.name)}</div>`;
-    if (nx) {
-      const nl = lastTimeText(nx.item.exerciseId);
-      extra = `<div class="lv-next">
-                 <div class="muted">UP NEXT</div>
-                 <div class="lv-next-name">${esc(nx.item.name)}</div>
-                 <div>Set ${nx.setNum} of ${nx.item.sets} · ${esc(plannedText(nx.item))}</div>
-                 ${nl ? `<div class="muted">Last time: ${esc(nl)}</div>` : ""}
-               </div>`;
-    }
-    action = `<button class="btn lv-big" data-lv="skipphase">Skip rest</button>`;
+    name = "Rest";
+    sub = nx ? `Next: ${nx.item.name} · set ${nx.setNum} of ${nx.item.sets}` : "Last set done";
+    const nl = nx ? lastTimeText(nx.item.exerciseId) : "";
+    if (nl) hint = `Last time: ${nl}`;
+    primary = ["skipphase", "Skip rest"];
   }
 
   const upcoming = s.items.slice(s.idx + 1, s.idx + 5);
+  const sheet = `
+    <div class="lx-sheet ${s.sheet ? "open" : ""}">
+      <div class="lx-backdrop" data-lv="closesheet"></div>
+      <div class="lx-sheetp">
+        <button class="lx-btn wide" data-lv="prev">Previous exercise</button>
+        <button class="lx-btn wide" data-lv="restart">Restart timer</button>
+        <div class="lx-up">
+          <div class="muted lx-uphead">COMING UP</div>
+          ${upcoming.length
+            ? `<ul class="lv-list">${upcoming.map(x =>
+                `<li><span>${esc(x.name)}</span><span class="muted">${x.sets} × ${esc(plannedText(x))}</span></li>`).join("")}</ul>`
+            : `<div class="muted">This is the last exercise.</div>`}
+        </div>
+        <button class="lx-btn wide danger" data-lv="end">End workout</button>
+        <button class="lx-btn wide" data-lv="closesheet">Close</button>
+      </div>
+    </div>`;
 
   return `
-    <div class="lv-top">
-      <div>
-        <div class="lv-name">${esc(s.workout.name)}</div>
-        <div class="muted">${esc(it.section)} · Exercise ${s.idx + 1} of ${s.items.length}</div>
+    <div class="lx phase-${s.phase} ${paused ? "paused" : ""}">
+      <div class="lx-top">
+        <span>${esc(it.section)} · ${s.idx + 1}/${s.items.length}</span>
+        <span class="lx-over" id="lvOverall">0:00</span>
       </div>
-      <div class="lv-overall"><span id="lvOverall">0:00</span><small>WORKOUT TIME</small></div>
-    </div>
-    <div class="lv-progress"><div id="lvBar"></div></div>
+      <div class="lx-bar"><div id="lvBar"></div></div>
 
-    <div class="lv-card phase-${s.phase}">
-      <span class="lv-pill">${phaseName}</span>
-      ${head}
-      <div class="lv-time" id="lvTime">0:00</div>
-      ${paused ? `<div class="lv-paused">⏸ PAUSED</div>` : ""}
-      ${extra}
-      ${action}
-    </div>
+      <div class="lx-main">
+        <div class="lx-phase">${label}${paused ? " · Paused" : ""}</div>
+        <h1 class="lx-name">${esc(name)}</h1>
+        <div class="lx-sub">${esc(sub)}</div>
+        <div class="lx-time" id="lvTime">0:00</div>
+        ${log}
+        ${hint ? `<div class="lx-hint">${esc(hint)}</div>` : ""}
+      </div>
 
-    <div class="lv-controls">
-      <button class="btn" data-lv="prev">⏮ Previous</button>
-      <button class="btn" data-lv="pause">${paused ? "▶ Resume" : "⏸ Pause"}</button>
-      <button class="btn" data-lv="next">Skip exercise ⏭</button>
-      <button class="btn" data-lv="restart">↺ Restart timer</button>
-      <button class="btn" data-lv="add">+15s</button>
-      <button class="btn btn-danger" data-lv="end">End workout</button>
-    </div>
-
-    <div class="card">
-      <h3>Coming up</h3>
-      ${upcoming.length
-        ? `<ul class="lv-list">${upcoming.map(x =>
-            `<li><span>${esc(x.name)}</span><span class="muted">${x.sets} × ${esc(plannedText(x))}</span></li>`).join("")}</ul>`
-        : `<div class="empty">This is the last exercise. 💪</div>`}
+      <div class="lx-foot">
+        <button class="lx-primary" data-lv="${primary[0]}">${primary[1]}</button>
+        <div class="lx-row">
+          <button class="lx-btn" data-lv="pause">${paused ? "Resume" : "Pause"}</button>
+          <button class="lx-btn" data-lv="add">+15s</button>
+          <button class="lx-btn" data-lv="next">Skip</button>
+          <button class="lx-btn" data-lv="more">More</button>
+        </div>
+      </div>
+      ${sheet}
     </div>`;
 }
 
