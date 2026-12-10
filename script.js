@@ -123,9 +123,12 @@ function showPage() {
     initTemplates();
     } else if (page.id === "tv") {
     view.innerHTML = renderTvLauncher();
-  } else if (page.id === "remote") {
+   } else if (page.id === "remote") {
     view.innerHTML = renderRemotePage();
     drawRemotePage();
+  } else if (page.id === "settings") {
+    view.innerHTML = renderSettings();
+    initSettings();
   } else {
     view.innerHTML = renderPlaceholder(page);
   }
@@ -147,3 +150,4 @@ window.addEventListener("hashchange", showPage);
 buildMenus();
 showPage();
 remoteBoot();
+spotifyBoot();

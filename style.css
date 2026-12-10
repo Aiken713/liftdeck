@@ -857,3 +857,80 @@ body.remote .content { margin-left: 0; padding: 0; }
   body:not(.tv):not(.remote) .nav-icon { font-size: 20px; width: auto; }
   body:not(.tv):not(.remote) .content { margin-left: 64px; padding: 14px 18px 24px; }
 }
+/* ---------- Spotify MiniPlayer ---------- */
+.mini {
+  position: fixed; right: 14px; bottom: 14px; z-index: 55;
+  width: 340px; max-width: calc(100vw - 20px);
+  background: #14161b; border: 1px solid var(--border); border-radius: 18px;
+  padding: 10px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  color: var(--text); touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mini.mini-bubble { width: 54px; height: 54px; padding: 3px; border-radius: 50%; border-color: var(--accent); cursor: pointer; }
+.mini-bubble-in {
+  width: 100%; height: 100%; border-radius: 50%; background: var(--panel-2) center / cover;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--accent);
+}
+.mini.mini-expanded { width: 360px; padding: 14px; }
+
+.mini-row { display: flex; align-items: center; gap: 10px; }
+.mini-art { width: 48px; height: 48px; border-radius: 10px; flex-shrink: 0; background: var(--panel-2) center / cover; }
+.mini-meta { flex: 1; min-width: 0; cursor: pointer; }
+.mini-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-title.big { font-size: 20px; margin-top: 10px; white-space: normal; }
+.mini-artist { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-btn {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
+  background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+  font-size: 15px; cursor: pointer; font-family: inherit; touch-action: manipulation;
+}
+.mini-btn:active { filter: brightness(1.4); }
+.mini-play { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mini-x {
+  width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: transparent;
+  border: none; color: var(--muted); font-size: 18px; cursor: pointer; font-family: inherit;
+}
+.mini-bar { height: 4px; background: var(--panel-2); border-radius: 999px; overflow: hidden; margin-top: 8px; flex: 1; }
+.mini-bar div { height: 100%; width: 0; background: var(--accent); }
+.mini-time { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 10px 0; font-variant-numeric: tabular-nums; }
+.mini-time .mini-bar { margin-top: 0; }
+
+.mini-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.mini-brand { font-size: 11px; font-weight: 800; letter-spacing: .12em; color: var(--accent); flex: 1; }
+.mini-select {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 5px 8px; font-family: inherit; font-size: 13px;
+}
+.mini-bigart { width: 100%; aspect-ratio: 1; max-height: 190px; border-radius: 14px; background: var(--panel-2) center / contain no-repeat; margin: 0 auto; }
+.mini-ctl { display: flex; justify-content: center; gap: 18px; margin: 4px 0 10px; }
+.mini-ctl .mini-btn { width: 52px; height: 52px; font-size: 18px; }
+.mini-dev-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+.mini-cta {
+  background: var(--accent); color: #fff; border: none; border-radius: 10px; padding: 10px 14px;
+  font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; touch-action: manipulation;
+}
+.mini-cta.small { padding: 7px 12px; font-size: 13px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+.mini-devs { margin-top: 10px; max-height: 170px; overflow-y: auto; touch-action: pan-y; display: flex; flex-direction: column; gap: 6px; }
+.mini-dev {
+  display: flex; justify-content: space-between; gap: 8px; text-align: left; width: 100%;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+  color: var(--text); font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.mini-dev.on { border-color: var(--accent); }
+.mini-sub { color: var(--muted); font-size: 12px; }
+.mini-note, .mini-err { font-size: 13px; line-height: 1.4; }
+.mini-note { color: var(--muted); }
+.mini-err { color: #f59e0b; margin-top: 8px; }
+.mini-msg { display: flex; flex-direction: column; gap: 6px; font-size: 14px; align-items: flex-start; }
+.mini-msg span { color: var(--muted); font-size: 13px; }
+.mini-link { display: inline-block; margin-top: 10px; color: var(--accent); font-size: 13px; text-decoration: none; }
+.mini-msg .mini-link { margin-top: 2px; }
+
+@media (max-width: 800px) { .mini { bottom: 76px; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .mini { width: 270px; padding: 8px 10px; bottom: 10px; right: 10px; }
+  .mini.mini-bubble { width: 48px; height: 48px; padding: 3px; }
+  .mini.mini-expanded { width: 320px; max-height: calc(100vh - 20px); overflow-y: auto; }
+  .mini-art { width: 38px; height: 38px; }
+  .mini-bigart { max-height: 90px; }
+}
