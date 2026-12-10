@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LiftDeck</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Sidebar (computers and tablets) -->
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-dot"></span> LiftDeck</div>
+       <nav id="sideNav"></nav>
+    <a class="nav-link side-tv" href="?mode=display"><span class="nav-icon">📺</span>TV mode</a>
+  </aside>
+
+  <!-- Main page area -->
+  <main class="content">
+    <div id="view"></div>
+  </main>
+
+  <!-- Bottom tab bar (phones) -->
+  <nav class="tabbar" id="tabBar"></nav>
+
+  <!-- "More" menu on phones -->
+  <div class="sheet" id="moreSheet" hidden>
+    <div class="sheet-panel">
+      <div class="sheet-title">More</div>
+      <div id="moreList"></div>
+    </div>
+  </div>
+
+        <script src="storage.js"></script>
+  <script src="data.js"></script>
+  <script src="exercises.js"></script>
+  <script src="workouts.js"></script>
+  <script src="live.js"></script>
+  <script src="fs.js"></script>
+  <script src="calendar.js"></script>
+  <script src="generator.js"></script>
+  <script src="templates.js"></script>
+  <script src="tv.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="remote.js"></script>
+  <script src="script.js"></script>
+</html>
