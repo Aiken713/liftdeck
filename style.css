@@ -1017,3 +1017,10 @@ body.tv .lx-phase { font-size: 2vh; }
 body.tv .lx-hint { font-size: 2vh; }
 body.tv .lx-primary { min-height: 9vh; font-size: 3.4vh; }
 body.tv .lx-btn { min-height: 7vh; font-size: 2.4vh; }
+/* ---------- History ---------- */
+.lv-list li.hd-ex { display: block; }
+.hd-name { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+.hd-sets { margin-top: 6px; display: flex; flex-direction: column; gap: 2px; font-family: "Courier New", Courier, monospace; font-size: 14px; }
+.hd-set.skip { text-decoration: line-through; }
+.hd-head { margin: 18px 0 6px; text-transform: uppercase; }
+.hd-modal .modal-panel { max-width: 640px; }

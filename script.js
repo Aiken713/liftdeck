@@ -126,9 +126,12 @@ function showPage() {
    } else if (page.id === "remote") {
     view.innerHTML = renderRemotePage();
     drawRemotePage();
-  } else if (page.id === "settings") {
+    } else if (page.id === "settings") {
     view.innerHTML = renderSettings();
     initSettings();
+  } else if (page.id === "history") {
+    view.innerHTML = renderHistory();
+    initHistory();
   } else {
     view.innerHTML = renderPlaceholder(page);
   }

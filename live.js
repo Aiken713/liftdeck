@@ -704,6 +704,7 @@ function recentCardHTML() {
     ${hist.map(h => `<div class="qs-row"><div>
         <div class="picker-name">${esc(h.workoutName)}</div>
         <div class="muted picker-sub">${new Date(h.date).toLocaleDateString()} · ${fmtClock(h.durationSeconds)} · ${h.completionPct}%</div>
-      </div><span class="badge ${h.status === "Completed" ? "badge-accent" : ""}">${h.status}</span></div>`).join("")}
+            </div><span class="badge ${h.status === "Completed" ? "badge-accent" : ""}">${h.status}</span></div>`).join("")}
+    <div style="margin-top:12px"><a class="btn btn-ghost" href="#history">Open history</a></div>
   </div>`;
 }
