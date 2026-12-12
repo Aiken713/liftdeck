@@ -10,6 +10,7 @@ const PAGES = [
   { id: "calendar",   label: "Calendar",          icon: "📅", tab: true,  text: "Plan your training schedule." },
   { id: "generator",  label: "Workout Generator", icon: "✨", tab: false, text: "Generate a workout from your choices." },
   { id: "templates",  label: "Templates",         icon: "🧩", tab: false, text: "Reusable workout structures." },
+  { id: "bench",      label: "Bench Calculator",  icon: "🧮", tab: false, text: "Plates to load for any bench weight." },
   { id: "history",    label: "History",           icon: "🕘", tab: false, text: "Your completed workouts." },
   { id: "analytics",  label: "Analytics",         icon: "📈", tab: false, text: "Your progress over time." },
   { id: "tv",         label: "TV Display",        icon: "📺", tab: false, text: "A big-screen view for your TV." },
@@ -132,9 +133,12 @@ function showPage() {
   } else if (page.id === "history") {
     view.innerHTML = renderHistory();
     initHistory();
-  } else if (page.id === "analytics") {
+    } else if (page.id === "analytics") {
     view.innerHTML = renderAnalytics();
     initAnalytics();
+  } else if (page.id === "bench") {
+    view.innerHTML = renderBench();
+    initBench();
   } else {
     view.innerHTML = renderPlaceholder(page);
   }
