@@ -370,8 +370,14 @@ function miniEnsure() {
     if (d.moved) Store.save("miniPos", mini.pos); else miniTap();
   });
   el.addEventListener("pointercancel", () => { mini.drag = null; });
+  el.addEventListener("keydown", e => {
+    if ((e.key === "Enter" || e.key === " ") && e.target === el && el.classList.contains("mini-bubble")) {
+      e.preventDefault();
+      e.stopPropagation();
+      miniTap();
+    }
+  });
 }
-
 function miniRender() {
   miniEnsure();
   if (REMOTE_MODE || musicSource() !== "spotify") { mini.el.hidden = true; return; }
@@ -381,7 +387,16 @@ function miniRender() {
   const html = miniBodyHTML(mode);
   if (mini.el.className !== cls) mini.el.className = cls;
   if (html !== mini.html) { mini.el.innerHTML = html; mini.html = html; }
-  mini.el.hidden = false;
+   mini.el.hidden = false;
+  if (mode === "bubble") {
+    mini.el.setAttribute("role", "button");
+    mini.el.setAttribute("tabindex", "0");
+    mini.el.setAttribute("aria-label", "Open music player");
+  } else {
+    mini.el.removeAttribute("role");
+    mini.el.removeAttribute("tabindex");
+    mini.el.removeAttribute("aria-label");
+  }
   miniApplyPos();
   miniTick();
 }
