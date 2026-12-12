@@ -64,8 +64,8 @@ function renderDashboard() {
            ${upcomingCardHTML()}
             ${recentCardHTML()}
             ${quickStartCardHTML()}
-      ${emptyCard("Weekly activity", "📊", "Your week will fill in as you train.")}
-      ${emptyCard("Stats", "🏆", "Stats are based only on real workouts you complete.")}
+            ${weeklyCardHTML()}
+            ${statsCardHTML()}
            ${templatesCardHTML()}
     </div>`;
 }
@@ -132,6 +132,9 @@ function showPage() {
   } else if (page.id === "history") {
     view.innerHTML = renderHistory();
     initHistory();
+  } else if (page.id === "analytics") {
+    view.innerHTML = renderAnalytics();
+    initAnalytics();
   } else {
     view.innerHTML = renderPlaceholder(page);
   }
