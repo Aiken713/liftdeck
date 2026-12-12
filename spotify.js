@@ -437,8 +437,10 @@ window.addEventListener("resize", miniRender);
 function renderSettings() {
   return `
     <h1 class="page-title">Settings</h1>
-    <p class="page-sub">Music for now. Sounds, units, and backup are coming in later stages.</p>
-       <div id="spSettings"></div>
+    <p class="page-sub">Music, sounds, defaults, and backup.</p>
+           <div id="spSettings"></div>
+    <div id="sndSettings"></div>
+    <div id="defSettings"></div>
     <div id="bkSettings"></div>`;
 }
 
@@ -479,7 +481,7 @@ function drawSpSettings() {
       </details>
     </div>`;
 }
-function initSettings() { drawSpSettings(); drawBackup(); }
+function initSettings() { drawSpSettings(); drawSndSettings(); drawDefaults(); drawBackup(); }
 function settingsRefresh() { if (document.getElementById("spSettings")) drawSpSettings(); }
 
 // =====================================================

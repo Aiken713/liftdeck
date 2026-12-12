@@ -20,14 +20,19 @@ function newUid() {
 function newDraft() {
   return {
     id: null, name: "", description: "", category: "Strength",
-    countdownSeconds: 5, notes: "", warmup: [], main: [], cooldown: []
+        countdownSeconds: Number(Store.load("defCountdown", 5)), notes: "", warmup: [], main: [], cooldown: []
   };
+}
+
+function defaultRestFor(e) {
+  const d = Number(Store.load("defRest", NaN));
+  return (e.builtIn && e.category === "Strength" && Number.isInteger(d) && d >= 0 && d <= 600) ? d : e.restSeconds;
 }
 
 function makeItem(e) {
   return {
     uid: newUid(), exerciseId: e.id, name: e.name, type: e.type,
-    sets: e.sets, amount: e.amount, weight: "", rest: e.restSeconds,
+        sets: e.sets, amount: e.amount, weight: "", rest: defaultRestFor(e),
     instructions: e.instructions || "", notes: ""
   };
 }

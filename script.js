@@ -161,3 +161,4 @@ buildMenus();
 showPage();
 remoteBoot();
 spotifyBoot();
+sndBoot();
