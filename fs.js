@@ -382,7 +382,7 @@ function startFourSquare(id, schedId) {
     startedAt: 0, totalPaused: 0,
     secAccum: [0, 0, 0, 0], secSince: 0, secPause: 0, left: [false, false, false, false],
     logs: {}, input: { weight: "", reps: "" },
-    sessionBest: {}, prs: {}, record: null, flash: false, modalPaused: false
+        sessionBest: {}, prs: {}, record: null, flash: false, modalPaused: false, autoMode: getAutoPref(l.id)
   };
 
   fsEl = document.createElement("div");
@@ -428,7 +428,7 @@ function fsToast(msg) {
 // ---------- Phase logic ----------
 function fsStartWork(s, at) {
   const it = fsItem(s);
-  startPhase(s, "work", it.type === "time" ? it.amount : 0, at);
+  startPhase(s, "work", it.type === "time" ? it.amount : autoSecsFor(it, s.autoMode), at);
 }
 
 function fsEnterSection(s, i, at, withReady, clear) {
@@ -463,7 +463,15 @@ function fsAdvanceAfterSet(s, at) {
 
 function fsAutoAdvance(s, endAt) {
   if (s.phase === "ready") fsStartWork(s, endAt);
-  else if (s.phase === "work") { fsRecordSet(s, { secs: s.phaseDur }); fsAdvanceAfterSet(s, endAt); }
+  else if (s.phase === "work") {
+    const it = fsItem(s);
+    if (it.type === "reps") {
+      const r = readInputs(s);
+      if (r.error) fsRecordSet(s, {});
+      else { fsRecordSet(s, { weight: r.weight, reps: r.reps }); fsCheckPR(s, it, r.weight); }
+    } else fsRecordSet(s, { secs: s.phaseDur });
+    fsAdvanceAfterSet(s, endAt);
+  }
   else if (s.phase === "rest") fsNextWork(s, endAt);
 }
 
@@ -596,6 +604,7 @@ function fsFinish(s, endMs) {
 // ---------- Clicks and typing ----------
 function onFsInput(e) {
   const s = fs; if (!s) return;
+    if (e.target.dataset && e.target.dataset.fsauto !== undefined) { s.autoMode = e.target.value; setAutoPref(s.layout.id, e.target.value); return; }
   if (e.target.id === "fsWeight") s.input.weight = e.target.value;
   else if (e.target.id === "fsReps") s.input.reps = e.target.value;
   else if (e.target.id === "fsNotes" && s.record) {
@@ -839,6 +848,7 @@ function fsIdleHTML(s) {
         <h1 class="lv-title">${esc(l.name)}</h1>
         <p class="muted">${fsCount(l)} exercises · ${fsEstimateText(l)} · ${Number(l.countdownSeconds) || 0}s countdown between squares</p>
         ${l.description ? `<p class="lv-info">${esc(l.description)}</p>` : ""}
+                ${autoSelectHTML(s.autoMode, "data-fsauto")}
         <button class="btn btn-primary lv-big" data-fs="start">▶ Start workout</button>
         <button class="btn btn-ghost lv-big" data-fs="cancel" style="margin-top:10px">Cancel</button>
       </div>

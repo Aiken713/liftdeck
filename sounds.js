@@ -109,14 +109,17 @@ function sndSynth(pattern, cfg) {
 
 // The master switch is checked first. When it's OFF, nothing here ever plays.
 function sndEvent(setting, pattern) {
-  if (REMOTE_MODE) return false;
+    if (REMOTE_MODE) return false;
+  const hp = Store.load("hpMode", null) || {};
+  if (hp.on) return false;   // headphones mode: no beeps
   const cfg = sndConfig();
   if (!cfg.master || !cfg.events[setting]) return false;
   return sndSynth(pattern || setting, cfg);
 }
 
 function sndVisual(msg) {
-  if (!sndConfig().visual) return;
+   const hpm = Store.load("hpMode", null) || {};
+  if (!sndConfig().visual && !hpm.on) return;
   const el = (live && liveEl) ? liveEl : (fs && fsEl) ? fsEl : null;
   if (!el) return;
   el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
@@ -134,7 +137,7 @@ function sndSnap(info) {
   const rem = (sndActive(s.phase) && s.phaseDur > 0) ? s.phaseDur - phaseElapsedMs(s) / 1000 : null;
   return {
     phase: s.phase, idx: s.idx, sec: s.secIdx || 0, set: s.setNum, paused: s.pausedAt !== null,
-    start: s.phaseStart, dur: s.phaseDur, rem, timed: !!(item && item.type === "time"),
+        start: s.phaseStart, dur: s.phaseDur, rem, timed: s.phase === "work" && s.phaseDur > 0,
     modal: !!info.root.querySelector(".modal")
   };
 }
@@ -294,4 +297,32 @@ document.addEventListener("change", e => {
   } else if (t.id === "sndVisual") {
     c.visual = t.checked; sndSave(c);
   }
+  // ---------- Headphones mode card (Settings) ----------
+function drawHpSettings() {
+  const box = document.getElementById("hpSettings");
+  if (!box) return;
+  const hp = Store.load("hpMode", null) || {};
+  box.innerHTML = `
+    <div class="card" style="margin-top:18px">
+      <h3>Headphones mode</h3>
+      <p class="rm-p"><strong>Why it takes a few steps:</strong> when an iPhone mirrors to the TV, the TV takes the phone's audio, and
+        Bluetooth headphones on the phone stop hearing it. The fix is Roku's own Headphone Mode.</p>
+      <ol class="hp-steps">
+        <li>Connect your Bluetooth headphones to the iPhone.</li>
+        <li>Install the free <strong>Roku</strong> app, connect it to your Roku TV (same Wi-Fi), and open its <strong>Remote</strong> screen.</li>
+        <li>Tap the <strong>headphone icon</strong>. The TV speakers go quiet.</li>
+        <li>Mirror your phone (Control Center, Screen Mirroring) and open LiftDeck.</li>
+        <li>In the MiniPlayer, tap <strong>Devices</strong> and play Spotify on your <strong>Roku TV</strong>.</li>
+      </ol>
+      <label class="chk"><input type="checkbox" id="hpOn" ${hp.on ? "checked" : ""}>
+        <span><strong>Headphones mode</strong><br><small class="muted">Silences LiftDeck's workout beeps and uses screen flashes and messages instead. Your music isn't affected.</small></span></label>
+      <p class="muted rm-p" style="margin-top:12px">No headphone icon in the Roku app means your Roku may not support Headphone Mode.</p>
+    </div>`;
+}
+document.addEventListener("change", e => {
+  if (e.target.id !== "hpOn") return;
+  const hp = Store.load("hpMode", null) || {};
+  hp.on = e.target.checked;
+  Store.save("hpMode", hp);
+});
 });

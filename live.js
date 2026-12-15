@@ -22,6 +22,23 @@ function plannedText(it) {
 }
 
 function getHistory() { return Store.load("history", []); }
+function getAutoPref(id) { const m = Store.load("autoPrefs", {}) || {}; return m[id] || "0"; }
+function setAutoPref(id, v) { const m = Store.load("autoPrefs", {}) || {}; m[id] = v; Store.save("autoPrefs", m); }
+function autoSecsFor(it, mode) {
+  if (!mode || mode === "0") return 0;
+  if (mode === "smart") return Math.max(20, Math.round((Number(it.amount) || 0) * 4));
+  const n = Number(mode);
+  return Number.isFinite(n) ? n : 0;
+}
+function autoSelectHTML(mode, attr) {
+  const opts = [["0", "Off (I tap Set done)"], ["smart", "Smart (about 4 seconds per rep)"], ["30", "30 seconds per set"],
+                ["45", "45 seconds per set"], ["60", "60 seconds per set"], ["90", "90 seconds per set"]];
+  return `<label class="field">Auto-advance sets
+      <select class="input" ${attr}>${opts.map(([v, l]) =>
+        `<option value="${v}" ${String(mode) === v ? "selected" : ""}>${l}</option>`).join("")}</select>
+    </label>
+    <p class="muted rm-p">Rep exercises get a countdown and move on by themselves. You can still tap Set done to go early.</p>`;
+}
 
 // Best logged weight ever for an exercise (0 if none).
 function bestWeight(exId) {
@@ -70,12 +87,15 @@ function overallMs(s) { return s.startedAt ? effNow(s) - s.startedAt - s.totalPa
 
 function startPhase(s, phase, dur, startAt) {
   s.phase = phase; s.phaseDur = dur; s.phaseStart = startAt; s.phasePaused = 0;
-  if (phase === "work") s.input = { weight: "", reps: "" };
+    if (phase === "work") {
+    const key = (s.secIdx || 0) + "-" + s.idx;
+    if (s.inputKey !== key) { s.input = { weight: "", reps: "" }; s.inputKey = key; }
+  }
   s.flash = true;
 }
 function startWork(s, startAt) {
   const it = s.items[s.idx];
-  startPhase(s, "work", it.type === "time" ? it.amount : 0, startAt);
+  startPhase(s, "work", it.type === "time" ? it.amount : autoSecsFor(it, s.autoMode), startAt);
 }
 function nextWork(s, startAt) {
   const it = s.items[s.idx];
@@ -91,7 +111,15 @@ function advanceAfterSet(s, startAt) {
 }
 function autoAdvance(s, endAt) {
   if (s.phase === "ready") startWork(s, endAt);
-  else if (s.phase === "work") { recordSet(s, { secs: s.phaseDur }); advanceAfterSet(s, endAt); }
+  else if (s.phase === "work") {
+    const it = s.items[s.idx];
+    if (it.type === "reps") {
+      const r = readInputs(s);
+      if (r.error) recordSet(s, {});
+      else { recordSet(s, { weight: r.weight, reps: r.reps }); checkPR(s, it, r.weight); }
+    } else recordSet(s, { secs: s.phaseDur });
+    advanceAfterSet(s, endAt);
+  }
   else if (s.phase === "rest") nextWork(s, endAt);
 }
 
@@ -162,7 +190,7 @@ function startWorkout(id, schedId) {
     workout: w, items, idx: 0, setNum: 1, phase: "idle",
     phaseStart: 0, phasePaused: 0, phaseDur: 0, pausedAt: null,
     startedAt: 0, totalPaused: 0, logs: {}, input: { weight: "", reps: "" },
-    sessionBest: {}, prs: {}, record: null, flash: false, modalPaused: false
+        sessionBest: {}, prs: {}, record: null, flash: false, modalPaused: false, autoMode: getAutoPref(w.id)
   };
 
   liveEl = document.createElement("div");
@@ -286,6 +314,7 @@ function finishWorkout(s, endMs) {
 // ---------- Clicks and typing ----------
 function onLiveInput(e) {
   const s = live; if (!s) return;
+    if (e.target.dataset && e.target.dataset.lvauto !== undefined) { s.autoMode = e.target.value; setAutoPref(s.workout.id, e.target.value); return; }
   if (e.target.id === "lvWeight") s.input.weight = e.target.value;
   else if (e.target.id === "lvReps") s.input.reps = e.target.value;
   else if (e.target.id === "lvNotes" && s.record) {
@@ -433,6 +462,7 @@ function idleHTML(s) {
       <h1 class="lv-title">${esc(w.name)}</h1>
       <p class="muted">${s.items.length} exercises · ${estimateText(w)} · ${Number(w.countdownSeconds) || 0}s get-ready countdown</p>
       ${w.description ? `<p class="lv-info">${esc(w.description)}</p>` : ""}
+      ${autoSelectHTML(s.autoMode, "data-lvauto")}
       <button class="btn btn-primary lv-big" data-lv="start">▶ Start workout</button>
       <button class="btn btn-ghost lv-big" data-lv="cancel" style="margin-top:10px">Cancel</button>
     </div>
@@ -452,6 +482,7 @@ function activeHTML(s) {
     sub = `Set ${s.setNum} of ${it.sets} · ${plannedText(it)}`;
     const last = lastTimeText(it.exerciseId);
     if (last) hint = `Last time: ${last}`;
+        if (it.type === "reps" && s.phaseDur > 0) hint = (hint ? hint + " · " : "") + "Moves on when the timer ends";
     if (it.type === "reps") {
       log = `<div class="lx-log">
         <input id="lvWeight" class="input" type="number" inputmode="decimal" min="0" step="2.5"
@@ -476,6 +507,7 @@ function activeHTML(s) {
       <div class="lx-sheetp">
         <button class="lx-btn wide" data-lv="prev">Previous exercise</button>
         <button class="lx-btn wide" data-lv="restart">Restart timer</button>
+         ${autoSelectHTML(s.autoMode, "data-lvauto")}
         <div class="lx-up">
           <div class="muted lx-uphead">COMING UP</div>
           ${upcoming.length
