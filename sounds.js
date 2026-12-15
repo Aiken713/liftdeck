@@ -69,41 +69,86 @@ function sndConfig() {
 function sndSave(cfg) { Store.save("sound", cfg); }
 
 // ---------- The audio engine ----------
-let sndCtx = null, sndOut = null;
+// Each sound is built as a tiny WAV clip and played through audio players. This keeps
+// working when the iPhone's Ring/Silent switch is on, and in home-screen web apps.
+const SND_RATE = 22050;
+const sndCache = {};
+let sndPool = [], sndPoolIdx = 0, sndUnlocked = false, sndSilent = "";
 
-function sndUnlock() {   // browsers only allow audio after a tap, so this runs on the first one
-  try {
-    if (!sndCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      sndCtx = new AC();
-      sndOut = sndCtx.createGain();
-      sndOut.connect(sndCtx.destination);
-      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+function sndWavUrl(buf) {
+  const n = buf.length, data = new DataView(new ArrayBuffer(44 + n * 2));
+  const tag = (o, s) => { for (let i = 0; i < s.length; i++) data.setUint8(o + i, s.charCodeAt(i)); };
+  tag(0, "RIFF"); data.setUint32(4, 36 + n * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+  data.setUint32(16, 16, true); data.setUint16(20, 1, true); data.setUint16(22, 1, true);
+  data.setUint32(24, SND_RATE, true); data.setUint32(28, SND_RATE * 2, true);
+  data.setUint16(32, 2, true); data.setUint16(34, 16, true); tag(36, "data"); data.setUint32(40, n * 2, true);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(-1, Math.min(1, buf[i]));
+    data.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7FFF, true);
+  }
+  return URL.createObjectURL(new Blob([data], { type: "audio/wav" }));
+}
+
+function sndBuild(styleName, pattern, vol) {
+  const style = SND_PATTERNS[styleName], notes = style && style.p[pattern];
+  if (!notes) return "";
+  let total = 0;
+  notes.forEach(([f, at, len]) => { total = Math.max(total, at + len + 0.05); });
+  const buf = new Float32Array(Math.ceil(total * SND_RATE));
+  const amp = style.gain * vol * 1.4;
+  notes.forEach(([freq, at, len]) => {
+    const start = Math.floor(at * SND_RATE), count = Math.floor(len * SND_RATE);
+    for (let i = 0; i < count && start + i < buf.length; i++) {
+      const t = i / SND_RATE, ph = (t * freq) % 1;
+      const w = style.wave === "sine" ? Math.sin(2 * Math.PI * ph) : style.wave === "square" ? (ph < 0.5 ? 1 : -1) : 2 * ph - 1;
+      buf[start + i] += w * amp * Math.min(1, t / 0.008) * Math.pow(0.001, t / len);
     }
-    if (sndCtx.state === "suspended") sndCtx.resume();
-  } catch (e) { console.log("Audio isn't available:", e); }
+  });
+  return sndWavUrl(buf);
+}
+
+// Browsers only allow sound after a tap, so the first taps "unlock" a small set of audio players.
+function sndUnlock() {
+  if (sndUnlocked) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+  if (!sndPool.length) {
+    for (let i = 0; i < 4; i++) {
+      const a = new Audio();
+      a.preload = "auto";
+      a.setAttribute("playsinline", "");
+      sndPool.push(a);
+    }
+  }
+  if (!sndSilent) sndSilent = sndWavUrl(new Float32Array(441));
+  sndPool.forEach(a => {
+    try {
+      a.src = sndSilent;
+      const p = a.play();
+      if (p && p.then) p.then(() => { a.pause(); sndUnlocked = true; }).catch(() => {});
+    } catch (e) {}
+  });
 }
 ["pointerdown", "touchend", "click", "keydown"].forEach(t =>
   document.addEventListener(t, sndUnlock, { capture: true, passive: true }));
 
 function sndSynth(pattern, cfg) {
-  if (!sndCtx) return false;
-  if (sndCtx.state === "suspended") sndCtx.resume();
-  const style = SND_PATTERNS[cfg.style], notes = style.p[pattern];
-  if (!notes) return false;
-  const vol = cfg.volume / 100;
-  const t0 = sndCtx.currentTime + 0.02;
-  notes.forEach(([freq, at, len]) => {
-    const o = sndCtx.createOscillator(), g = sndCtx.createGain();
-    o.type = style.wave;
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t0 + at);
-    g.gain.linearRampToValueAtTime(Math.max(0.0001, style.gain * vol), t0 + at + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + len);
-    o.connect(g); g.connect(sndOut);
-    o.start(t0 + at); o.stop(t0 + at + len + 0.03);
-  });
+  if (!sndPool.length) return false;
+  const key = cfg.style + "|" + pattern + "|" + Math.round(cfg.volume / 5);
+  let url = sndCache[key];
+  if (!url) {
+    if (Object.keys(sndCache).length > 80) {
+      Object.values(sndCache).forEach(u => URL.revokeObjectURL(u));
+      for (const k in sndCache) delete sndCache[k];
+    }
+    url = sndCache[key] = sndBuild(cfg.style, pattern, cfg.volume / 100);
+  }
+  if (!url) return false;
+  const a = sndPool[sndPoolIdx++ % sndPool.length];
+  try {
+    a.src = url;
+    const p = a.play();
+    if (p && p.catch) p.catch(err => console.log("Sound was blocked:", err && err.name));
+  } catch (e) { return false; }
   return true;
 }
 
@@ -187,9 +232,11 @@ function sndTick() {
 }
 
 function sndBoot() {
-  if (REMOTE_MODE) return;
+  if ((typeof REMOTE_MODE !== "undefined" && REMOTE_MODE) || window.__sndOn) return;
+  window.__sndOn = true;
   setInterval(sndTick, 100);
 }
+window.addEventListener("load", sndBoot);
 
 // =====================================================
 // SETTINGS CARDS
