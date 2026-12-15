@@ -1,0 +1,80 @@
+/* =====================================================
+   PALETTE: white, blue, red (plus black).
+   Loaded after brutalism.css. Delete its <link> to undo.
+   Black text sits on white or red. White text sits on blue or black.
+   ===================================================== */
+:root {
+  --brut-yellow: #FFFFFF;    /* anything that used yellow is now white */
+  --brut-green: #FF0000;     /* safe fallback (black on red passes contrast) */
+  --brut-magenta: #FF0000;
+}
+::selection { background: #0000FF; color: #FFFFFF; }
+.page-title { border-bottom-color: #0000FF; }
+.brand-dot { background: #0000FF; }
+.side-tv { background: #FFFFFF; border-color: #0000FF; }
+
+/* ---------- Cards: white, black border, blue hard shadow ---------- */
+.card, .lv-card, .rm-card { background: #FFFFFF; box-shadow: var(--sh) var(--sh) 0 #0000FF; }
+.lv-prcard { background: #FFFFFF; box-shadow: var(--sh) var(--sh) 0 #FF0000; }
+.modal-panel { box-shadow: 10px 10px 0 #FF0000; }
+.live-toast { background: #0000FF; color: #FFFFFF; border-color: #000000; }
+.lv-paused, .rm-paused { background: #FF0000; color: #000000; }
+
+/* ---------- Done, OK, and status ---------- */
+.badge-ok { background: #000000; color: #FFFFFF; border-color: #000000; }
+.dot.ok { background: #000000; }
+.cal-chip.st-completed { background: #000000; color: #FFFFFF; }
+.rm-pill.ok { background: #0000FF; color: #FFFFFF; }
+.rm-pill.warn { background: #FFFFFF; color: #000000; }
+.tv-code-state.ok { background: #0000FF; color: #FFFFFF; }
+.tv-code-state.warn { background: #FF0000; color: #000000; }
+.snd-master.on { background: #0000FF; color: #FFFFFF; }
+
+/* ---------- Calendar: today gets a thick blue border ---------- */
+.cal-cell.today, .cal-wcell.today { background: #FFFFFF; border: 5px solid #0000FF; }
+
+/* ---------- Four-square ---------- */
+.fs-sq.st-active { background: #FFFFFF; border-color: #000000; box-shadow: inset 0 0 0 6px #0000FF, var(--sh) var(--sh) 0 #000000; }
+.fs-sq.st-done { background: #FFFFFF; border-color: #000000; }
+.st-done .fs-status { background: #000000; color: #FFFFFF; }
+
+/* ---------- Workout screen: work = white, rest = blue, get ready = red ---------- */
+.lx-main { background: #FFFFFF; color: #000000; }
+.phase-rest .lx-main { background: #0000FF; color: #FFFFFF; }
+.phase-rest .lx-name, .phase-rest .lx-sub, .phase-rest .lx-time, .phase-rest .lx-hint { color: #FFFFFF; }
+.phase-ready .lx-main { background: #FF0000; color: #000000; }
+.lx-time.urgent, .phase-rest .lx-time.urgent, .phase-ready .lx-time.urgent { color: #000000; }
+@keyframes lvpulse {
+  0%, 100% { background: #FF0000; color: #000000; }
+  50% { background: #FFFFFF; color: #000000; }
+}
+
+/* ---------- Phone remote ---------- */
+.rm-card.phase-work { background: #FFFFFF; }
+.rm-card.phase-rest { background: #0000FF; color: #FFFFFF; }
+.rm-card.phase-rest .rm-name, .rm-card.phase-rest .rm-sub, .rm-card.phase-rest .rm-time,
+.rm-card.phase-rest .rm-over, .rm-card.phase-rest .rm-pos { color: #FFFFFF; }
+.rm-card.phase-rest .rm-time.urgent { color: #000000; }
+.rm-card.phase-ready { background: #FF0000; color: #000000; }
+.rm-item:active { background: #FFFFFF; border-color: #0000FF; }
+
+/* ---------- TV display ---------- */
+.tv-tile { background: #FFFFFF; }
+.tv-tile.tv-today { background: #FFFFFF; border-color: #0000FF; }
+.tv-tile.tv-today:hover, .tv-tile.tv-today:focus { background: #000000; color: #FFFFFF; }
+
+/* ---------- Music player ---------- */
+.mini-dev.on { background: #0000FF; color: #FFFFFF; }
+.mini-dev.on .mini-sub { color: #FFFFFF; }
+
+/* ---------- Bench plates ---------- */
+.bp-100  { background: #000000; color: #FFFFFF; }
+.bp-55   { background: #FF0000; color: #000000; }
+.bp-45   { background: #0000FF; color: #FFFFFF; }
+.bp-35   { background: #FFFFFF; color: #000000; }
+.bp-25   { background: #FF0000; color: #000000; }
+.bp-15   { background: #0000FF; color: #FFFFFF; }
+.bp-10   { background: #FFFFFF; color: #000000; }
+.bp-5    { background: #FF0000; color: #000000; }
+.bp-2_5  { background: #0000FF; color: #FFFFFF; }
+.bp-1_25 { background: #FFFFFF; color: #000000; }
